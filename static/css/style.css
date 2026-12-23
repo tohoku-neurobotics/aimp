@@ -64,7 +64,7 @@ a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
 
 .authors { margin: 0 0 0.65rem; font-size: 1.08rem; color: var(--ink); }
 
-.affiliation { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--muted); text-wrap: balance; }
+.affiliation { margin: 0; font-size: 0.97rem; line-height: 1.5; color: var(--text); text-wrap: balance; }
 
 .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.4rem; }
 .links a { display: inline-flex; align-items: baseline; gap: 0.35em; }
@@ -98,8 +98,13 @@ p { margin: 0 0 1rem; }
 
 figure { margin: 0; }
 .media, .figure { margin: 1.6rem 0; }
-/* mix-blend-mode: the clips' and figure's white backgrounds take the page color */
-.media video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; mix-blend-mode: darken; }
+/* mix-blend-mode: the clips' and figure's white backgrounds take the page color.
+   --ar (visible width / height, default 16 / 9) center-crops a clip's white side margins.
+   max-width keeps it no taller than a full-width 16:9 clip, so only narrow screens enlarge it. */
+.media video {
+  width: 100%; max-width: calc(var(--col-wide) * 9 / 16 * var(--ar, 16 / 9)); margin-inline: auto;
+  aspect-ratio: var(--ar, 16 / 9); object-fit: cover; mix-blend-mode: darken;
+}
 .figure img { width: 100%; height: auto; mix-blend-mode: darken; }
 .fig-framework img { max-width: 560px; margin: 0 auto; }
 
@@ -190,7 +195,7 @@ ul.list li::marker { color: var(--muted); }
 @media (max-width: 560px) {
   .col, .col-wide { padding: 0 18px; }
   .authors { font-size: 1rem; }
-  .affiliation { font-size: 0.85rem; }
+  .affiliation { font-size: 0.88rem; }
   .viewer .options { width: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .viewer .options button { white-space: normal; }   /* lets "Frankenstein Walk" wrap on narrow phones */
   .terrain-row { gap: 0.5rem; }   /* three columns on phones too; a smaller gap leaves the clips more width */

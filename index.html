@@ -46,7 +46,7 @@
 <section>
   <div class="col-wide">
     <figure class="media">
-      <video class="autoplay" autoplay muted loop playsinline preload="auto"
+      <video class="autoplay" autoplay muted loop playsinline preload="auto" style="--ar: 1200 / 900"
              poster="static/videos/posters/hero_stairs_ascent.jpg">
         <source src="static/videos/hero_stairs_ascent.mp4" type="video/mp4">
       </video>
@@ -148,7 +148,7 @@
   </div>
   <div class="col-wide">
     <figure class="media">
-      <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/sim_figure_eight.jpg">
+      <video class="autoplay" muted loop playsinline preload="none" style="--ar: 1080 / 720" data-poster="static/videos/posters/sim_figure_eight.jpg">
         <source src="static/videos/sim_figure_eight.mp4" type="video/mp4">
       </video>
     </figure>
@@ -225,7 +225,8 @@
         <button type="button" data-clip="hw_stairs_descent" aria-pressed="false">Descent</button>
       </div>
       <figure class="media">
-        <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/hw_stairs_approach.jpg">
+        <!-- The four phases share one layout, so one --ar fits all. -->
+        <video class="autoplay" muted loop playsinline preload="none" style="--ar: 1200 / 900" data-poster="static/videos/posters/hw_stairs_approach.jpg">
           <source src="static/videos/hw_stairs_approach.mp4" type="video/mp4">
         </video>
       </figure>
@@ -247,19 +248,19 @@
       </video>
     </figure>
     <figure class="media">
-      <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/hw_box.jpg"
+      <video class="autoplay" muted loop playsinline preload="none" style="--ar: 1008 / 720" data-poster="static/videos/posters/hw_box.jpg"
              aria-label="Crossing a 0.3 m box in Normal Walk and Hug Run">
         <source src="static/videos/hw_box.mp4" type="video/mp4">
       </video>
     </figure>
     <figure class="media">
-      <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/hw_transitions.jpg"
+      <video class="autoplay" muted loop playsinline preload="none" style="--ar: 1080 / 720" data-poster="static/videos/posters/hw_transitions.jpg"
              aria-label="Switching styles while walking, indoors and outdoors; the outdoor clip is sped up 2 times">
         <source src="static/videos/hw_transitions.mp4" type="video/mp4">
       </video>
     </figure>
     <figure class="media">
-      <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/hw_surfaces.jpg"
+      <video class="autoplay" muted loop playsinline preload="none" style="--ar: 1080 / 720" data-poster="static/videos/posters/hw_surfaces.jpg"
              aria-label="Walking on grass, gravel, asphalt, and outdoor slopes; the slope clips are sped up 5 times">
         <source src="static/videos/hw_surfaces.mp4" type="video/mp4">
       </video>
