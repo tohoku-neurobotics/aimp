@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning Multi-Style and Terrain-Aware Humanoid Locomotion via Adaptive Imitated Motion Primitives</title>
+  <meta name="description" content="AI-MP trains one policy on 12 humanoid locomotion styles, each from a single flat-ground clip recorded at one speed, and adapts them to new speeds and uneven terrain, in simulation and on a Unitree G1.">
+  <meta name="author" content="Irfan Tito Kurniawan, Guanda Li, Wei Zhu, Mitsuhiro Hayashibe">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Learning Multi-Style and Terrain-Aware Humanoid Locomotion via Adaptive Imitated Motion Primitives">
+  <meta property="og:description" content="AI-MP learns 12 humanoid locomotion styles in one policy, each from a single flat-ground clip recorded at one speed. On a Unitree G1, it completes 41 of 42 outdoor stair crossings across seven styles.">
+  <meta property="og:url" content="https://tohoku-neurobotics.github.io/aimp/">
+  <meta property="og:image" content="https://tohoku-neurobotics.github.io/aimp/static/images/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" href="static/fonts/Inter-Regular.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="static/css/style.css">
+  <script defer src="static/js/main.js"></script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="col-wide">
+    <h1 class="title">Learning <span class="nobr">Multi-Style</span> and <span class="nobr">Terrain-Aware</span> Humanoid Locomotion via<br>Adaptive Imitated Motion Primitives</h1>
+
+    <p class="authors">
+      <span class="nobr">Irfan Tito Kurniawan</span>&emsp;
+      <span class="nobr">Guanda Li</span>&emsp;
+      <span class="nobr">Wei Zhu</span>&emsp;
+      <span class="nobr">Mitsuhiro Hayashibe</span>
+    </p>
+    <p class="affiliation">Neuro-Robotics Lab, <span class="nobr">Department of Robotics</span>, <span class="nobr">Graduate School of Engineering</span><br>Tohoku University, Sendai, Japan</p>
+
+    <!-- TODO: Add arXiv URL in href. -->
+    <nav class="links" aria-label="Paper links">
+      <a id="link-arxiv" href="">arXiv</a>
+      <a id="link-video" href="https://youtu.be/RNimgep0K2A">Video</a>
+      <a href="#bibtex">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <div class="col-wide">
+    <figure class="media">
+      <video class="autoplay" autoplay muted loop playsinline preload="auto"
+             poster="static/videos/posters/hero_stairs_ascent.jpg">
+        <source src="static/videos/hero_stairs_ascent.mp4" type="video/mp4">
+      </video>
+      <figcaption>
+        A Unitree G1 climbing an outdoor staircase in seven of the 12 styles.<br>
+        Each style was learned from one short clip of flat-ground, single-speed locomotion.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="video">
+  <div class="col">
+    <h2>Video</h2>
+  </div>
+  <div class="col-wide">
+    <figure class="media">
+      <!-- The YouTube ID is also in the Video button and in the fallback link (shown without JavaScript). -->
+      <div class="video-embed" data-youtube="RNimgep0K2A">
+        <a class="video-fallback" href="https://youtu.be/RNimgep0K2A">Watch on YouTube</a>
+      </div>
+      <figcaption>Supplementary Video S1 on YouTube (contains audio narration).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="abstract">
+  <div class="col">
+    <h2>Abstract</h2>
+    <p>
+      Diverse locomotion styles help humanoid robots communicate intent and gain social acceptance.
+      With deep reinforcement learning (DRL), making each style controllable and terrain-adaptive typically requires dedicated rewards, motion data across speeds and terrains, or extra networks and training stages.
+      We present Adaptive Imitated Motion Primitives (AI-MP), a single-stage framework that trains one policy for 12 styles from one flat-ground, single-speed clip each (0.9&ndash;8.4&#8239;s).
+      The policy adapts each clip to velocity commands and terrain by adjusting its playback rate and adding joint-angle residuals.
+      In simulation, AI-MP reaches 1.89 times each style's nominal speed on average (vs. DeepMimic's 1.42) and 99.8% stair success, with lower imitation error in both cases.
+      Without a reward prescribing the playback rate, the policy learns to raise it both to speed up and to take short, quick steps that fit stair treads.
+      AI-MP shows humanlike energetics, with matched-speed cost of transport 42&ndash;50% (flat) and 18&ndash;33% (stairs) below end-to-end DRL.
+      Deployed zero-shot on a Unitree G1, AI-MP completes 41 of 42 outdoor stair crossings across seven styles while keeping them distinct.
+    </p>
+  </div>
+</section>
+
+<section id="method">
+  <div class="col">
+    <h2>Method</h2>
+    <p>
+      We represent each style as a <em>motion primitive</em>, a looped clip of human locomotion that is retargeted to the robot.
+      A learned policy adapts the selected primitive by setting its playback rate (<em>frequency modulation</em>) and adding <em>joint-angle residuals</em>, enabling velocity command tracking over uneven terrain.
+    </p>
+    <p>
+      Because the policy chooses the playback rate, it can adjust its cadence to both the speed command and the terrain.
+    </p>
+
+    <figure class="figure fig-framework">
+      <img src="static/images/control_framework.svg" alt="Control framework: the gait style command selects a motion primitive; an MLP policy outputs a frequency increment that sets the primitive's playback rate and joint-angle residuals added to the reference joint angles; PD controllers track the joint targets on the robot. A terrain-aware variant adds an MLP encoder of terrain elevation samples." loading="lazy">
+      <figcaption>
+        The selected style's primitive gives reference joint angles.
+        The policy sets its playback rate <i>&lambda;</i> through a frequency increment &Delta;<i>f</i> and adds joint-angle residuals &Delta;<b>q</b>.
+        The terrain-aware policy also encodes terrain elevation samples (dashed). Learned parts are in blue.
+      </figcaption>
+    </figure>
+
+    <p>We train in a single stage, without per-style rewards or discriminators. The only motion data are the 12 flat-ground, single-speed clips (one per style, 0.9&ndash;8.4&#8239;s each).</p>
+  </div>
+</section>
+
+<section id="simulation">
+  <div class="col">
+    <h2>Simulation</h2>
+
+    <h3>Speed tracking in 12 styles</h3>
+    <p>
+      We command each style at 0.5 to 2.0 times its nominal speed.
+
+      The policy independently learns to increase both cadence and stride length as the command rises, as humans do.
+    </p>
+  </div>
+  <div class="col-wide">
+    <figure class="media">
+      <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/sim_12gaits_vel.jpg"
+             aria-label="The 12 styles, then speed commands from 0.5 to 2.0 times each style's nominal speed">
+        <source src="static/videos/sim_12gaits_vel.mp4" type="video/mp4">
+      </video>
+    </figure>
+  </div>
+
+  <div class="col">
+    <p>
+      Despite using only single-speed clips, frequency modulation allows the robot to reach 1.89 times each style's nominal speed on average.
+    </p>
+
+    <h3>Steering and style switching on a figure-eight path</h3>
+    <p>
+      We command the robot to track a figure-eight path (10&#8239;m radius) while randomizing its style and speed command every 5&#8239;s.
+    </p>
+    <p>
+      The policy completes the entire 10-minute evaluation with an average deviation of 0.16&#8239;m, although none of the clips contain a turn or a style transition.
+    </p>
+  </div>
+  <div class="col-wide">
+    <figure class="media">
+      <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/sim_figure_eight.jpg">
+        <source src="static/videos/sim_figure_eight.mp4" type="video/mp4">
+      </video>
+    </figure>
+  </div>
+
+  <div class="col">
+    <h3>The same clips on uneven terrain</h3>
+    <p>
+      With terrain elevation observations, the policy adapts the same flat-ground clips to stairs, random boxes, and slopes.
+    </p>
+  </div>
+  <div class="col-wide">
+    <div class="viewer" id="terrain-viewer">
+      <div class="options" role="group" aria-label="Style">
+        <button type="button" data-gait="walk" aria-pressed="true">Normal Walk</button>
+        <button type="button" data-gait="jog" aria-pressed="false">Jog</button>
+        <button type="button" data-gait="run" aria-pressed="false">Run</button>
+        <button type="button" data-gait="hug" aria-pressed="false">Hug Run</button>
+        <button type="button" data-gait="happy" aria-pressed="false">Happy Walk</button>
+        <button type="button" data-gait="drunk" aria-pressed="false">Drunk Walk</button>
+        <button type="button" data-gait="strut" aria-pressed="false">Strut Walk</button>
+        <button type="button" data-gait="angry" aria-pressed="false">Angry Walk</button>
+        <button type="button" data-gait="mummy" aria-pressed="false">Mummy Walk</button>
+        <button type="button" data-gait="limping" aria-pressed="false">Limping Walk</button>
+        <button type="button" data-gait="swagger" aria-pressed="false">Swagger Walk</button>
+        <button type="button" data-gait="frankenstein" aria-pressed="false">Frankenstein Walk</button>
+      </div>
+      <div class="terrain-row">
+        <figure class="media" data-terrain="stairs">
+          <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/stairs_walk.jpg">
+            <source src="static/videos/sim/stairs_walk.mp4" type="video/mp4">
+          </video>
+          <figcaption>Stairs</figcaption>
+        </figure>
+        <figure class="media" data-terrain="boxes">
+          <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/boxes_walk.jpg">
+            <source src="static/videos/sim/boxes_walk.mp4" type="video/mp4">
+          </video>
+          <figcaption>Random boxes</figcaption>
+        </figure>
+        <figure class="media" data-terrain="slopes">
+          <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/slopes_walk.jpg">
+            <source src="static/videos/sim/slopes_walk.mp4" type="video/mp4">
+          </video>
+          <figcaption>Slopes</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <p>
+      On stairs, the policy plays the clips faster but nearly halves its stride length, taking short, quick steps to fit the treads.
+    </p>
+  </div>
+</section>
+
+<section id="hardware">
+  <div class="col">
+    <h2>Hardware</h2>
+    <p>
+      We deploy a terrain-aware policy zero-shot on a Unitree G1, with an elevation map built from its onboard LiDAR.
+    </p>
+    <p>
+      The robot climbs up and down an outdoor staircase (0.15&#8239;m risers, 0.45&#8239;m treads) in seven styles, commanded at 0.4&#8239;m/s.
+      Jog, Run, and Happy Walk were excluded for safety because of their flight phases, while Strut Walk and Angry Walk were omitted because they resemble included styles.
+    </p>
+  </div>
+  <div class="col-wide">
+    <div class="tabs" id="stairs-tabs">
+      <div class="options" role="group" aria-label="Phase of the stair crossing">
+        <button type="button" data-clip="hw_stairs_approach" aria-pressed="true">Approach</button>
+        <button type="button" data-clip="hw_stairs_ascent" aria-pressed="false">Ascent</button>
+        <button type="button" data-clip="hw_stairs_turnaround" aria-pressed="false">Rotation</button>
+        <button type="button" data-clip="hw_stairs_descent" aria-pressed="false">Descent</button>
+      </div>
+      <figure class="media">
+        <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/hw_stairs_approach.jpg">
+          <source src="static/videos/hw_stairs_approach.mp4" type="video/mp4">
+        </video>
+      </figure>
+    </div>
+  </div>
+  <div class="col">
+    <p>
+      The robot completes 41 of 42 crossings (three ascents and three descents for each style), failing one descent attempt.
+      In every crossing, its motion is most similar to the clip of the style we commanded.
+    </p>
+
+    <h3>Qualitative demonstrations</h3>
+  </div>
+  <div class="col-wide">
+    <figure class="media">
+      <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/hw_other_stairs.jpg"
+             aria-label="Two other outdoor staircases, sped up 1.5 times">
+        <source src="static/videos/hw_other_stairs.mp4" type="video/mp4">
+      </video>
+    </figure>
+    <figure class="media">
+      <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/hw_box.jpg"
+             aria-label="Crossing a 0.3 m box in Normal Walk and Hug Run">
+        <source src="static/videos/hw_box.mp4" type="video/mp4">
+      </video>
+    </figure>
+    <figure class="media">
+      <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/hw_transitions.jpg"
+             aria-label="Switching styles while walking, indoors and outdoors; the outdoor clip is sped up 2 times">
+        <source src="static/videos/hw_transitions.mp4" type="video/mp4">
+      </video>
+    </figure>
+    <figure class="media">
+      <video class="autoplay" muted loop playsinline preload="none" data-poster="static/videos/posters/hw_surfaces.jpg"
+             aria-label="Walking on grass, gravel, asphalt, and outdoor slopes; the slope clips are sped up 5 times">
+        <source src="static/videos/hw_surfaces.mp4" type="video/mp4">
+      </video>
+    </figure>
+  </div>
+  <div class="col">
+    <p>See the paper for comparisons with related methods and baselines, ablations, energetics, and per-style results.</p>
+  </div>
+</section>
+
+<section id="limitations">
+  <div class="col">
+    <h2>Limitations</h2>
+    <ul class="list">
+      <li>AI-MP covers only cyclic locomotion. One-off actions such as sitting down need a phase that ends and thus are not supported.</li>
+      <li>The set of styles is fixed at training time, so adding a style requires retraining.</li>
+      <li>On stairs, the robot moves more slowly than commanded, trading speed for reliable traversal.</li>
+      <li>On hardware, performance relies on accurate LiDAR odometry and elevation mapping. Our map had blurry step edges during descents, impairing foot-placement accuracy.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="bibtex">
+  <div class="col">
+    <h2>Citation</h2>
+    <!-- TODO: Update BibTeX for arXiv and for after acceptance. -->
+    <div class="bibtex">
+      <button type="button" class="copy" aria-label="Copy BibTeX">Copy</button>
+<pre><code>@article{kurniawan2026aimp,
+  title   = {Learning Multi-Style and Terrain-Aware Humanoid Locomotion
+             via Adaptive Imitated Motion Primitives},
+  author  = {Kurniawan, Irfan Tito and Li, Guanda and
+             Zhu, Wei and Hayashibe, Mitsuhiro},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="colophon">
+  <div class="col">
+    <p>Neuro-Robotics Lab, Tohoku University</p>
+  </div>
+</footer>
+
+</body>
+</html>
