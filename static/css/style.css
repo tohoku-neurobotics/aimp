@@ -185,7 +185,6 @@ ul.list li::marker { color: var(--muted); }
   body { font-size: 16.5px; }
   .masthead { padding-top: 2.8rem; }
   h2 { font-size: 1.45rem; }
-  .terrain-row { grid-template-columns: 1fr; gap: 1.1rem; }
 }
 
 @media (max-width: 560px) {
@@ -194,6 +193,7 @@ ul.list li::marker { color: var(--muted); }
   .affiliation { font-size: 0.85rem; }
   .viewer .options { width: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .viewer .options button { white-space: normal; }   /* lets "Frankenstein Walk" wrap on narrow phones */
+  .terrain-row { gap: 0.5rem; }   /* three columns on phones too; a smaller gap leaves the clips more width */
 }
 
 @media (prefers-reduced-motion: reduce) {
